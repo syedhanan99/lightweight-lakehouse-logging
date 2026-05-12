@@ -1,0 +1,58 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: n565_postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: lakehouse_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: n565_rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  auth-service:
+    build: ./auth-service
+    container_name: n565_auth_service
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://admin:admin123@postgres:5432/lakehouse_db
+      JWT_SECRET: mysecretkey
+    depends_on:
+      - postgres
+
+  event-service:
+    build: ./event-service
+    container_name: n565_event_service
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgres://admin:admin123@postgres:5432/lakehouse_db
+      JWT_SECRET: mysecretkey
+      RABBITMQ_URL: amqp://rabbitmq:5672
+    depends_on:
+      - postgres
+      - rabbitmq
+
+  notification-service:
+    build: ./notification-service
+    container_name: n565_notification_service
+    environment:
+      RABBITMQ_URL: amqp://rabbitmq:5672
+    volumes:
+      - ./logs:/app/logs
+    depends_on:
+      - rabbitmq
+
+volumes:
+  postgres_data:

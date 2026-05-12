@@ -1,0 +1,1 @@
+{"ingestion_time":"2026-05-12T08:10:54.114Z","source":"notification-service","payload":{"type":"EVENT_CREATED","event":{"id":1,"title":"Cloud Computing Lab Exam","description":"Lightweight lakehouse logging system using microservices","location":"GIKI","created_by":1,"created_at":"2026-05-12T08:10:54.094Z"},"createdAt":"2026-05-12T08:10:54.101Z"}}
